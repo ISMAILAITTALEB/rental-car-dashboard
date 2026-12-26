@@ -8,20 +8,25 @@
 </head>
 <body>
   <aside class="sidebar">
-    <div class="logo">Drive<span>Rent</span></div>
+    <div class="logo"><span class="logo-mark">D</span> Drive<span>Rent</span></div>
+    <p class="nav-label">Main menu</p>
     <nav>
-      <a class="active" href="#overview">Overview</a>
-      <a href="#fleet">Fleet</a>
-      <a href="#bookings">Bookings</a>
+      <a class="active" href="#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+      <a href="#fleet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v3h-2.5"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>Fleet</a>
+      <a href="#bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bookings</a>
+      <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Analytics</a>
     </nav>
-    <p class="side-note">HTML · CSS · JavaScript<br />No framework, no backend.</p>
+    <div class="side-user">
+      <span class="avatar">IA</span>
+      <div><strong>Ismail Ait taleb</strong><small>Administrator</small></div>
+    </div>
   </aside>
 
   <main>
     <header class="topbar" id="overview">
       <div>
         <h1>Rental Car Dashboard</h1>
-        <p>Manage your fleet, bookings and revenue in one place.</p>
+        <p id="todayLine">Manage your fleet, bookings and revenue in one place.</p>
       </div>
       <div class="top-actions"><button id="resetBtn" class="btn" type="button">Reset demo data</button>
       <button id="addCarBtn" class="btn primary" type="button">+ Add car</button></div>
@@ -29,9 +34,23 @@
 
     <section class="stats" id="stats"></section>
 
+    <section class="charts" id="analytics">
+      <div class="panel chart-panel">
+        <div class="panel-head"><h2>Revenue overview</h2><span class="panel-sub">By pickup date</span></div>
+        <div class="bars" id="revenueChart"></div>
+      </div>
+      <div class="panel chart-panel">
+        <div class="panel-head"><h2>Fleet status</h2><span class="panel-sub" id="utilization"></span></div>
+        <div class="donut-wrap">
+          <svg class="donut" viewBox="0 0 120 120" id="statusDonut"></svg>
+          <ul class="legend" id="statusLegend"></ul>
+        </div>
+      </div>
+    </section>
+
     <section class="panel" id="fleet">
       <div class="panel-head">
-        <h2>Fleet</h2>
+        <div><h2>Fleet</h2><span class="panel-sub">All vehicles in your rental fleet</span></div>
         <div class="tools">
           <input id="search" type="search" placeholder="Search a car..." />
           <select id="statusFilter">
@@ -48,7 +67,7 @@
 
     <section class="panel" id="bookings">
       <div class="panel-head">
-        <h2>Bookings</h2>
+        <div><h2>Bookings</h2><span class="panel-sub">Reservations and rental history</span></div>
         <div class="tools">
           <input id="bookingSearch" type="search" placeholder="Search customer or car..." />
           <select id="bookingFilter">

@@ -21,3 +21,10 @@ A full functional car rental dashboard built with only HTML, CSS and JavaScript 
 - `script.js` — all the logic
 
 Open `index.html` in a browser, or use the live demo link above.
+
+## Professional dashboard UI
+
+- Dark sidebar navigation with administrator profile
+- KPI cards with icons: total cars, available, rented, revenue, fleet utilization
+- Revenue overview bar chart and fleet-status donut chart (pure JavaScript + SVG)
+- Professional fleet cards and bookings table with customer avatars

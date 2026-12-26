@@ -74,14 +74,76 @@ function renderStats() {
   const revenue = bookings
     .filter((b) => b.status !== "cancelled")
     .reduce((sum, b) => sum + bookingTotal(b), 0);
+  const available = cars.filter((c) => c.status === "available").length;
+  const rented = cars.filter((c) => c.status === "rented").length;
+  const utilization = cars.length ? Math.round((rented / cars.length) * 100) : 0;
+  const icon = (path) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
   const stats = [
-    ["Total cars", cars.length],
-    ["Available", cars.filter((c) => c.status === "available").length],
-    ["Rented now", cars.filter((c) => c.status === "rented").length],
-    ["Revenue", money(revenue)],
+    ["Total cars", cars.length, `${cars.filter((c) => c.status === "maintenance").length} in maintenance`,
+      icon('<path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v3h-2.5"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>'),
+      "#dbeafe", "#2563eb"],
+    ["Available", available, "Ready to rent now",
+      icon('<path d="M20 6L9 17l-5-5"/>'), "#dcfce7", "#16a34a"],
+    ["Rented now", rented, `${utilization}% fleet utilization`,
+      icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'), "#fef3c7", "#d97706"],
+    ["Revenue", money(revenue), `${bookings.filter((b) => b.status !== "cancelled").length} bookings total`,
+      icon('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'), "#ede9fe", "#7c3aed"],
   ];
   $("stats").innerHTML = stats
-    .map(([label, value]) => `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`)
+    .map(
+      ([label, value, sub, svg, bg, color]) => `
+      <div class="stat">
+        <span class="stat-icon" style="background:${bg};color:${color}">${svg}</span>
+        <div><small>${label}</small><strong>${value}</strong><div class="sub">${sub}</div></div>
+      </div>`
+    )
+    .join("");
+  $("utilization").textContent = `${utilization}% utilization`;
+}
+
+function renderCharts() {
+  // Revenue bars grouped by pickup date (last 7 dates)
+  const byDate = {};
+  bookings
+    .filter((b) => b.status !== "cancelled")
+    .forEach((b) => (byDate[b.pickup] = (byDate[b.pickup] || 0) + bookingTotal(b)));
+  const entries = Object.entries(byDate).sort().slice(-7);
+  const max = Math.max(...entries.map(([, v]) => v), 1);
+  $("revenueChart").innerHTML = entries.length
+    ? entries
+        .map(([date, value]) => {
+          const label = new Date(date + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+          return `<div class="bar-col">
+            <span class="bar-val">${value.toLocaleString("fr-MA")}</span>
+            <div class="bar" style="height:${Math.max(4, (value / max) * 72)}%" title="${label}: ${money(value)}"></div>
+            <span class="bar-label">${label}</span>
+          </div>`;
+        })
+        .join("")
+    : '<p class="empty">No revenue yet.</p>';
+
+  // Fleet status donut
+  const groups = [
+    ["Available", cars.filter((c) => c.status === "available").length, "#16a34a"],
+    ["Rented", cars.filter((c) => c.status === "rented").length, "#f59e0b"],
+    ["Maintenance", cars.filter((c) => c.status === "maintenance").length, "#ef4444"],
+  ];
+  const total = Math.max(cars.length, 1);
+  const circumference = 2 * Math.PI * 48;
+  let offset = 0;
+  $("statusDonut").innerHTML =
+    '<circle class="track" cx="60" cy="60" r="48"></circle>' +
+    groups
+      .map(([, count, color]) => {
+        const length = (count / total) * circumference;
+        const circle = `<circle cx="60" cy="60" r="48" stroke="${color}" stroke-dasharray="${length} ${circumference}" stroke-dashoffset="${-offset}"></circle>`;
+        offset += length;
+        return circle;
+      })
+      .join("");
+  $("statusLegend").innerHTML = groups
+    .map(([label, count, color]) => `<li><span class="dot" style="background:${color}"></span>${label}<b>${count}</b></li>`)
     .join("");
 }
 
@@ -102,12 +164,13 @@ function renderFleet() {
     .map(
       (c) => `
       <article class="car">
-        <div class="car-visual">${initials(c.name)}</div>
-        <h3>${escapeHtml(c.name)}</h3>
-        <div class="meta">${escapeHtml(c.category)} · ${c.seats} seats · Automatic</div>
+        <div class="car-visual"><svg viewBox="0 0 120 48" fill="rgba(255,255,255,.92)"><path d="M14 34l7-13c1.4-2.7 4-4.2 7-4.2h34c3.4 0 6.6 1.4 9 3.9l8.5 8.9c8.9 1.2 16.5 3.2 22.5 6.2 2.3 1.2 3.5 3 3.5 5.2v4h-9.4a11 11 0 0 0-21.7 0H45.6a11 11 0 0 0-21.7 0H14z"/><circle cx="34.7" cy="45" r="6.5" fill="#0f1b2d"/><circle cx="34.7" cy="45" r="2.8" fill="#cbd5e1"/><circle cx="85.7" cy="45" r="6.5" fill="#0f1b2d"/><circle cx="85.7" cy="45" r="2.8" fill="#cbd5e1"/></svg></div>
+        <div class="car-top"><div><h3>${escapeHtml(c.name)}</h3>
+        <div class="meta">${escapeHtml(c.category)}</div></div>
+        <span class="badge ${c.status}">${c.status}</span></div>
+        <div class="specs"><span>${c.seats} seats</span><span>Automatic</span><span>AC</span><span>Petrol</span></div>
         <div class="row">
           <span class="price">${money(c.price)} <small>/ day</small></span>
-          <span class="badge ${c.status}">${c.status}</span>
         </div>
         <div class="car-actions">
           <button class="btn" type="button" data-action="toggle-car" data-id="${c.id}">
@@ -137,7 +200,7 @@ function renderBookings() {
     .map((b) => {
       const car = carById(b.carId);
       return `<tr>
-        <td>${escapeHtml(b.customer)}</td>
+        <td><div class="customer"><span class="avatar">${initials(b.customer)}</span>${escapeHtml(b.customer)}</div></td>
         <td>${car ? escapeHtml(car.name) : "—"}</td>
         <td>${b.pickup}</td>
         <td>${b.returnDate}</td>
@@ -166,6 +229,7 @@ function renderBookingCarOptions(selectedId) {
 
 function render() {
   renderStats();
+  renderCharts();
   renderFleet();
   renderBookings();
   save();
@@ -345,4 +409,7 @@ $("resetBtn").addEventListener("click", () => {
   });
 });
 
+$("todayLine").textContent =
+  new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
+  " · Manage your fleet, bookings and revenue in one place.";
 render();
