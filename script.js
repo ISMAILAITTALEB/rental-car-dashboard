@@ -86,13 +86,13 @@ function renderStats() {
   const stats = [
     ["Total cars", cars.length, `${cars.filter((c) => c.status === "maintenance").length} in maintenance`,
       icon('<path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v3h-2.5"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>'),
-      "#dbeafe", "#2563eb"],
+      "#E7EAF1", "#1B2A6B"],
     ["Available", available, "Ready to rent now",
-      icon('<path d="M20 6L9 17l-5-5"/>'), "#dcfce7", "#2563eb"],
+      icon('<path d="M20 6L9 17l-5-5"/>'), "#EFE9DA", "#1B2A6B"],
     ["Rented now", rented, `${utilization}% fleet utilization`,
-      icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'), "#fef3c7", "#d97706"],
+      icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'), "#EFE9DA", "#111318"],
     ["Revenue", money(revenue), `${bookings.filter((b) => b.status !== "cancelled").length} bookings total`,
-      icon('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'), "#ede9fe", "#7c3aed"],
+      icon('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'), "#E7EAF1", "#1B2A6B"],
   ];
   $("stats").innerHTML = stats
     .map(
@@ -129,9 +129,9 @@ function renderCharts() {
 
   // Fleet status donut
   const groups = [
-    ["Available", cars.filter((c) => c.status === "available").length, "#2563eb"],
-    ["Rented", cars.filter((c) => c.status === "rented").length, "#18181b"],
-    ["Maintenance", cars.filter((c) => c.status === "maintenance").length, "#d4d4d8"],
+    ["Available", cars.filter((c) => c.status === "available").length, "#1B2A6B"],
+    ["Rented", cars.filter((c) => c.status === "rented").length, "#111318"],
+    ["Maintenance", cars.filter((c) => c.status === "maintenance").length, "#C9BFA3"],
   ];
   const total = Math.max(cars.length, 1);
   const circumference = 2 * Math.PI * 48;

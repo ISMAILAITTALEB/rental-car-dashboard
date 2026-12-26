@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Rental Car Dashboard</title>
+  <title>DriveRent — Rental Car Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -13,10 +14,10 @@
     <div class="logo"><span class="logo-mark">D</span> Drive<span>Rent</span></div>
     <p class="nav-label">Main menu</p>
     <nav>
-      <a class="active" href="#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
-      <a href="#fleet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v3h-2.5"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>Fleet</a>
-      <a href="#bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bookings</a>
-      <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Analytics</a>
+      <a class="active" href="#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="num">01</span>Overview</a>
+      <a href="#fleet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v3h-2.5"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg><span class="num">02</span>Fleet</a>
+      <a href="#bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="num">03</span>Bookings</a>
+      <a href="#analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span class="num">04</span>Analytics</a>
     </nav>
     <div class="side-user">
       <span class="avatar">IA</span>
@@ -25,9 +26,14 @@
   </aside>
 
   <main>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track">
+      <span><em>DriveRent</em> — The Fleet Issue — Casablanca — Economy · Compact · SUV · Business · <em>Luxury</em> —&nbsp;</span>
+      <span><em>DriveRent</em> — The Fleet Issue — Casablanca — Economy · Compact · SUV · Business · <em>Luxury</em> —&nbsp;</span>
+    </div></div>
     <header class="topbar" id="overview">
       <div>
-        <h1>Rental Car Dashboard</h1>
+        <p class="eyebrow"><b>01</b> Overview — Fleet &amp; Revenue</p>
+        <h1>The fleet,<br><em>at a glance.</em></h1>
         <p id="todayLine">Manage your fleet, bookings and revenue in one place.</p>
       </div>
       <div class="top-actions">
@@ -40,11 +46,11 @@
 
     <section class="charts" id="analytics">
       <div class="panel chart-panel">
-        <div class="panel-head"><h2>Revenue overview</h2><span class="panel-sub">By pickup date</span></div>
+        <div class="panel-head"><h2><b>02</b>Revenue overview</h2><span class="panel-sub">By pickup date</span></div>
         <div class="bars" id="revenueChart"></div>
       </div>
       <div class="panel chart-panel">
-        <div class="panel-head"><h2>Fleet status</h2><span class="panel-sub" id="utilization"></span></div>
+        <div class="panel-head"><h2><b>03</b>Fleet status</h2><span class="panel-sub" id="utilization"></span></div>
         <div class="donut-wrap">
           <svg class="donut" viewBox="0 0 120 120" id="statusDonut"></svg>
           <ul class="legend" id="statusLegend"></ul>
@@ -53,13 +59,13 @@
     </section>
 
     <section class="panel activity-panel">
-      <div class="panel-head"><div><h2>Recent activity</h2><span class="panel-sub">Latest bookings and fleet updates</span></div></div>
+      <div class="panel-head"><div><h2><b>04</b>Recent activity</h2><span class="panel-sub">Latest bookings and fleet updates</span></div></div>
       <ul class="activity" id="activityList"></ul>
     </section>
 
     <section class="panel" id="fleet">
       <div class="panel-head">
-        <div><h2>Fleet</h2><span class="panel-sub">All vehicles in your rental fleet</span></div>
+        <div><h2><b>05</b>The Fleet</h2><span class="panel-sub">All vehicles in your rental fleet</span></div>
         <div class="tools">
           <input id="search" type="search" placeholder="Search a car..." />
           <select id="statusFilter">
@@ -76,7 +82,7 @@
 
     <section class="panel" id="bookings">
       <div class="panel-head">
-        <div><h2>Bookings</h2><span class="panel-sub">Reservations and rental history</span></div>
+        <div><h2><b>06</b>Bookings</h2><span class="panel-sub">Reservations and rental history</span></div>
         <div class="tools">
           <input id="bookingSearch" type="search" placeholder="Search customer or car..." />
           <select id="bookingFilter">
