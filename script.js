@@ -2,12 +2,12 @@
 // Full CRUD for cars and bookings, saved in localStorage.
 
 const seedCars = [
-  { id: 1, name: "Dacia Logan", category: "Economy", price: 250, seats: 5, status: "available" },
-  { id: 2, name: "Renault Clio", category: "Compact", price: 300, seats: 5, status: "rented" },
-  { id: 3, name: "Hyundai Tucson", category: "SUV", price: 550, seats: 5, status: "available" },
-  { id: 4, name: "Toyota Corolla", category: "Business", price: 450, seats: 5, status: "available" },
-  { id: 5, name: "Mercedes C-Class", category: "Luxury", price: 900, seats: 5, status: "rented" },
-  { id: 6, name: "Dacia Duster", category: "SUV", price: 400, seats: 5, status: "maintenance" },
+  { id: 1, name: "Dacia Logan", category: "Economy", price: 250, seats: 5, status: "available", image: "images/logan.png" },
+  { id: 2, name: "Renault Clio", category: "Compact", price: 300, seats: 5, status: "rented", image: "images/clio.jpg" },
+  { id: 3, name: "Hyundai Tucson", category: "SUV", price: 550, seats: 5, status: "available", image: "images/tucson.webp" },
+  { id: 4, name: "Toyota Corolla", category: "Business", price: 450, seats: 5, status: "available", image: "images/corolla.png" },
+  { id: 5, name: "Mercedes C-Class", category: "Luxury", price: 900, seats: 5, status: "rented", image: "images/mercedes.webp" },
+  { id: 6, name: "Dacia Duster", category: "SUV", price: 400, seats: 5, status: "maintenance", image: "images/duster.webp" },
 ];
 
 const seedBookings = [
@@ -19,6 +19,10 @@ const seedBookings = [
 
 let cars = load("rentalCars", seedCars);
 let bookings = load("rentalBookings", seedBookings);
+cars.forEach((c) => {
+  const seed = seedCars.find((s) => s.id === c.id);
+  if (seed && (!c.image || c.image.includes("unsplash"))) c.image = seed.image;
+});
 
 function load(key, fallback) {
   try {
@@ -84,7 +88,7 @@ function renderStats() {
       icon('<path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v3h-2.5"/><circle cx="7" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>'),
       "#dbeafe", "#2563eb"],
     ["Available", available, "Ready to rent now",
-      icon('<path d="M20 6L9 17l-5-5"/>'), "#dcfce7", "#16a34a"],
+      icon('<path d="M20 6L9 17l-5-5"/>'), "#dcfce7", "#2563eb"],
     ["Rented now", rented, `${utilization}% fleet utilization`,
       icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'), "#fef3c7", "#d97706"],
     ["Revenue", money(revenue), `${bookings.filter((b) => b.status !== "cancelled").length} bookings total`,
@@ -125,9 +129,9 @@ function renderCharts() {
 
   // Fleet status donut
   const groups = [
-    ["Available", cars.filter((c) => c.status === "available").length, "#16a34a"],
-    ["Rented", cars.filter((c) => c.status === "rented").length, "#f59e0b"],
-    ["Maintenance", cars.filter((c) => c.status === "maintenance").length, "#ef4444"],
+    ["Available", cars.filter((c) => c.status === "available").length, "#2563eb"],
+    ["Rented", cars.filter((c) => c.status === "rented").length, "#18181b"],
+    ["Maintenance", cars.filter((c) => c.status === "maintenance").length, "#d4d4d8"],
   ];
   const total = Math.max(cars.length, 1);
   const circumference = 2 * Math.PI * 48;
@@ -164,7 +168,7 @@ function renderFleet() {
     .map(
       (c) => `
       <article class="car">
-        <div class="car-visual"><svg viewBox="0 0 120 48" fill="rgba(255,255,255,.92)"><path d="M14 34l7-13c1.4-2.7 4-4.2 7-4.2h34c3.4 0 6.6 1.4 9 3.9l8.5 8.9c8.9 1.2 16.5 3.2 22.5 6.2 2.3 1.2 3.5 3 3.5 5.2v4h-9.4a11 11 0 0 0-21.7 0H45.6a11 11 0 0 0-21.7 0H14z"/><circle cx="34.7" cy="45" r="6.5" fill="#0f1b2d"/><circle cx="34.7" cy="45" r="2.8" fill="#cbd5e1"/><circle cx="85.7" cy="45" r="6.5" fill="#0f1b2d"/><circle cx="85.7" cy="45" r="2.8" fill="#cbd5e1"/></svg></div>
+        <div class="car-visual">${c.image ? `<img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" loading="lazy" onerror="this.remove()" />` : ""}<span class="car-shade"></span><span class="car-initials">${initials(c.name)}</span></div>
         <div class="car-top"><div><h3>${escapeHtml(c.name)}</h3>
         <div class="meta">${escapeHtml(c.category)}</div></div>
         <span class="badge ${c.status}">${c.status}</span></div>
@@ -227,9 +231,26 @@ function renderBookingCarOptions(selectedId) {
     .join("");
 }
 
+function renderActivity() {
+  const items = [...bookings]
+    .sort((a, b) => b.pickup.localeCompare(a.pickup))
+    .slice(0, 5)
+    .map((b) => {
+      const car = carById(b.carId);
+      return `<li>
+        <span class="avatar">${initials(b.customer)}</span>
+        <div><strong>${escapeHtml(b.customer)}</strong> booked <strong>${car ? escapeHtml(car.name) : "a car"}</strong>
+        <small>${b.pickup} → ${b.returnDate} · ${money(bookingTotal(b))}</small></div>
+        <span class="badge ${b.status}">${b.status}</span>
+      </li>`;
+    });
+  $("activityList").innerHTML = items.length ? items.join("") : '<li class="empty">No activity yet.</li>';
+}
+
 function render() {
   renderStats();
   renderCharts();
+  renderActivity();
   renderFleet();
   renderBookings();
   save();
@@ -253,6 +274,7 @@ function editCar(id) {
   carForm.elements.id.value = car.id;
   carForm.elements.name.value = car.name;
   carForm.elements.category.value = car.category;
+  carForm.elements.image.value = car.image || "";
   carForm.elements.price.value = car.price;
   carForm.elements.seats.value = car.seats;
   carForm.elements.status.value = car.status;
@@ -280,6 +302,7 @@ carForm.addEventListener("submit", (e) => {
   const values = {
     name: data.get("name").trim(),
     category: data.get("category"),
+    image: data.get("image").trim(),
     price: Number(data.get("price")),
     seats: Number(data.get("seats")),
     status: data.get("status"),
@@ -396,6 +419,16 @@ document.addEventListener("click", (e) => {
 });
 
 $("search").addEventListener("input", renderFleet);
+$("globalSearch").addEventListener("input", (e) => {
+  $("search").value = e.target.value;
+  $("bookingSearch").value = e.target.value;
+  renderFleet();
+  renderBookings();
+});
+$("bellBtn").addEventListener("click", () => {
+  const confirmed = bookings.filter((b) => b.status === "confirmed").length;
+  toast(confirmed ? `${confirmed} confirmed booking(s) in progress` : "No new notifications");
+});
 $("statusFilter").addEventListener("change", renderFleet);
 $("bookingSearch").addEventListener("input", renderBookings);
 $("bookingFilter").addEventListener("change", renderBookings);

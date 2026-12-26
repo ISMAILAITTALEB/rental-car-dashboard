@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Rental Car Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -28,7 +30,9 @@
         <h1>Rental Car Dashboard</h1>
         <p id="todayLine">Manage your fleet, bookings and revenue in one place.</p>
       </div>
-      <div class="top-actions"><button id="resetBtn" class="btn" type="button">Reset demo data</button>
+      <div class="top-actions">
+      <label class="global-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="globalSearch" type="search" placeholder="Search cars, customers..." /></label>
+      <button class="icon-btn" type="button" id="bellBtn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bell-dot"></span></button><button id="resetBtn" class="btn" type="button">Reset demo data</button>
       <button id="addCarBtn" class="btn primary" type="button">+ Add car</button></div>
     </header>
 
@@ -46,6 +50,11 @@
           <ul class="legend" id="statusLegend"></ul>
         </div>
       </div>
+    </section>
+
+    <section class="panel activity-panel">
+      <div class="panel-head"><div><h2>Recent activity</h2><span class="panel-sub">Latest bookings and fleet updates</span></div></div>
+      <ul class="activity" id="activityList"></ul>
     </section>
 
     <section class="panel" id="fleet">
@@ -102,6 +111,7 @@
           <option>Business</option><option>Luxury</option>
         </select>
       </label>
+      <label>Image URL (optional) <input name="image" type="url" placeholder="https://..." /></label>
       <label>Price per day (MAD) <input name="price" type="number" min="1" required placeholder="300" /></label>
       <label>Seats <input name="seats" type="number" min="2" max="9" value="5" required /></label>
       <label>Status
