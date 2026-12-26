@@ -2,15 +2,16 @@
 
 **Live demo:** https://ismailaittaleb.github.io/rental-car-dashboard/
 
-A car rental dashboard built with only HTML, CSS and JavaScript — no framework, no backend.
+A full functional car rental dashboard built with only HTML, CSS and JavaScript — no framework, no backend.
 
 ## Features
 
 - Dashboard stats: total cars, available, rented, revenue
-- Fleet list with search and status filter (available / rented / maintenance)
-- Add a car, mark cars as rented or available
-- Bookings table with automatic total price calculation
-- Create a booking for an available car
+- Fleet: add, edit, delete, rent/return cars, search and status filter
+- Bookings: create, edit, delete, complete bookings, search and status filter
+- Automatic booking total price (days × price per day)
+- Deleting a car also deletes its bookings; completing/deleting a booking frees the car
+- Reset demo data button
 - Data saved in the browser with `localStorage`
 
 ## Files

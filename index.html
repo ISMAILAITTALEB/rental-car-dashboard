@@ -23,7 +23,8 @@
         <h1>Rental Car Dashboard</h1>
         <p>Manage your fleet, bookings and revenue in one place.</p>
       </div>
-      <button id="addCarBtn" class="btn primary" type="button">+ Add car</button>
+      <div class="top-actions"><button id="resetBtn" class="btn" type="button">Reset demo data</button>
+      <button id="addCarBtn" class="btn primary" type="button">+ Add car</button></div>
     </header>
 
     <section class="stats" id="stats"></section>
@@ -47,23 +48,34 @@
 
     <section class="panel" id="bookings">
       <div class="panel-head">
-        <h2>Recent bookings</h2>
-        <button id="addBookingBtn" class="btn" type="button">+ New booking</button>
+        <h2>Bookings</h2>
+        <div class="tools">
+          <input id="bookingSearch" type="search" placeholder="Search customer or car..." />
+          <select id="bookingFilter">
+            <option value="all">All status</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button id="addBookingBtn" class="btn" type="button">+ New booking</button>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Customer</th><th>Car</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th></tr>
+            <tr><th>Customer</th><th>Car</th><th>Pickup</th><th>Return</th><th>Total</th><th>Status</th><th>Actions</th></tr>
           </thead>
           <tbody id="bookingRows"></tbody>
         </table>
+        <p class="empty" id="bookingEmpty" hidden>No booking matches your search.</p>
       </div>
     </section>
   </main>
 
   <dialog id="carDialog">
     <form id="carForm" method="dialog">
-      <h3>Add a car</h3>
+      <h3 id="carDialogTitle">Add a car</h3>
+      <input type="hidden" name="id" />
       <label>Name <input name="name" required placeholder="Dacia Logan" /></label>
       <label>Category
         <select name="category">
@@ -73,6 +85,13 @@
       </label>
       <label>Price per day (MAD) <input name="price" type="number" min="1" required placeholder="300" /></label>
       <label>Seats <input name="seats" type="number" min="2" max="9" value="5" required /></label>
+      <label>Status
+        <select name="status">
+          <option value="available">Available</option>
+          <option value="rented">Rented</option>
+          <option value="maintenance">Maintenance</option>
+        </select>
+      </label>
       <div class="dialog-actions">
         <button class="btn" value="cancel" formnovalidate>Cancel</button>
         <button class="btn primary" value="save">Save car</button>
@@ -82,11 +101,19 @@
 
   <dialog id="bookingDialog">
     <form id="bookingForm" method="dialog">
-      <h3>New booking</h3>
+      <h3 id="bookingDialogTitle">New booking</h3>
+      <input type="hidden" name="id" />
       <label>Customer <input name="customer" required placeholder="Full name" /></label>
       <label>Car <select name="carId" id="bookingCar"></select></label>
       <label>Pickup date <input name="pickup" type="date" required /></label>
       <label>Return date <input name="returnDate" type="date" required /></label>
+      <label>Status
+        <select name="status">
+          <option value="confirmed">Confirmed</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </label>
       <div class="dialog-actions">
         <button class="btn" value="cancel" formnovalidate>Cancel</button>
         <button class="btn primary" value="save">Save booking</button>
@@ -94,6 +121,7 @@
     </form>
   </dialog>
 
+  <div id="toast" class="toast" hidden></div>
   <script src="script.js"></script>
 </body>
 </html>

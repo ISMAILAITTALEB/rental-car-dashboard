@@ -1,4 +1,5 @@
-// Rental Car Dashboard — pure JavaScript, data saved in localStorage.
+// Rental Car Dashboard — pure JavaScript (no framework, no backend).
+// Full CRUD for cars and bookings, saved in localStorage.
 
 const seedCars = [
   { id: 1, name: "Dacia Logan", category: "Economy", price: 250, seats: 5, status: "available" },
@@ -22,7 +23,7 @@ let bookings = load("rentalBookings", seedBookings);
 function load(key, fallback) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(saved) && saved.length ? saved : structuredClone(fallback);
+    return Array.isArray(saved) ? saved : structuredClone(fallback);
   } catch {
     return structuredClone(fallback);
   }
@@ -33,8 +34,20 @@ function save() {
   localStorage.setItem("rentalBookings", JSON.stringify(bookings));
 }
 
+const $ = (id) => document.getElementById(id);
 const money = (n) => n.toLocaleString("fr-MA") + " MAD";
 const carById = (id) => cars.find((c) => c.id === id);
+const escapeHtml = (s) =>
+  String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+let toastTimer;
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), 2600);
+}
 
 function bookingTotal(b) {
   const car = carById(b.carId);
@@ -43,15 +56,18 @@ function bookingTotal(b) {
   return days * car.price;
 }
 
+// ---------- Render ----------
 function renderStats() {
-  const revenue = bookings.reduce((sum, b) => sum + bookingTotal(b), 0);
+  const revenue = bookings
+    .filter((b) => b.status !== "cancelled")
+    .reduce((sum, b) => sum + bookingTotal(b), 0);
   const stats = [
     ["Total cars", cars.length],
     ["Available", cars.filter((c) => c.status === "available").length],
     ["Rented now", cars.filter((c) => c.status === "rented").length],
     ["Revenue", money(revenue)],
   ];
-  document.getElementById("stats").innerHTML = stats
+  $("stats").innerHTML = stats
     .map(([label, value]) => `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`)
     .join("");
 }
@@ -61,54 +77,77 @@ function initials(name) {
 }
 
 function renderFleet() {
-  const query = document.getElementById("search").value.trim().toLowerCase();
-  const status = document.getElementById("statusFilter").value;
+  const query = $("search").value.trim().toLowerCase();
+  const status = $("statusFilter").value;
   const visible = cars.filter(
     (c) =>
       (status === "all" || c.status === status) &&
       (c.name.toLowerCase().includes(query) || c.category.toLowerCase().includes(query))
   );
 
-  document.getElementById("fleetGrid").innerHTML = visible
+  $("fleetGrid").innerHTML = visible
     .map(
       (c) => `
       <article class="car">
         <div class="car-visual">${initials(c.name)}</div>
-        <h3>${c.name}</h3>
-        <div class="meta">${c.category} · ${c.seats} seats · Automatic</div>
+        <h3>${escapeHtml(c.name)}</h3>
+        <div class="meta">${escapeHtml(c.category)} · ${c.seats} seats · Automatic</div>
         <div class="row">
           <span class="price">${money(c.price)} <small>/ day</small></span>
           <span class="badge ${c.status}">${c.status}</span>
         </div>
-        <button class="btn" type="button" data-toggle="${c.id}">
-          ${c.status === "available" ? "Mark as rented" : "Mark as available"}
-        </button>
+        <div class="car-actions">
+          <button class="btn" type="button" data-action="toggle-car" data-id="${c.id}">
+            ${c.status === "available" ? "Rent" : "Return"}
+          </button>
+          <button class="btn" type="button" data-action="edit-car" data-id="${c.id}">Edit</button>
+          <button class="btn danger" type="button" data-action="delete-car" data-id="${c.id}">Delete</button>
+        </div>
       </article>`
     )
     .join("");
-  document.getElementById("fleetEmpty").hidden = visible.length > 0;
+  $("fleetEmpty").hidden = visible.length > 0;
 }
 
 function renderBookings() {
-  document.getElementById("bookingRows").innerHTML = bookings
+  const query = $("bookingSearch").value.trim().toLowerCase();
+  const status = $("bookingFilter").value;
+  const visible = bookings.filter((b) => {
+    const car = carById(b.carId);
+    return (
+      (status === "all" || b.status === status) &&
+      (b.customer.toLowerCase().includes(query) || (car && car.name.toLowerCase().includes(query)))
+    );
+  });
+
+  $("bookingRows").innerHTML = visible
     .map((b) => {
       const car = carById(b.carId);
       return `<tr>
-        <td>${b.customer}</td>
-        <td>${car ? car.name : "—"}</td>
+        <td>${escapeHtml(b.customer)}</td>
+        <td>${car ? escapeHtml(car.name) : "—"}</td>
         <td>${b.pickup}</td>
         <td>${b.returnDate}</td>
         <td>${money(bookingTotal(b))}</td>
         <td><span class="badge ${b.status}">${b.status}</span></td>
+        <td><div class="row-actions">
+          ${b.status === "confirmed" ? `<button class="btn small" type="button" data-action="complete-booking" data-id="${b.id}">Complete</button>` : ""}
+          <button class="btn small" type="button" data-action="edit-booking" data-id="${b.id}">Edit</button>
+          <button class="btn small danger" type="button" data-action="delete-booking" data-id="${b.id}">Delete</button>
+        </div></td>
       </tr>`;
     })
     .join("");
+  $("bookingEmpty").hidden = visible.length > 0;
 }
 
-function renderBookingCarOptions() {
-  document.getElementById("bookingCar").innerHTML = cars
-    .filter((c) => c.status === "available")
-    .map((c) => `<option value="${c.id}">${c.name} — ${money(c.price)}/day</option>`)
+function renderBookingCarOptions(selectedId) {
+  $("bookingCar").innerHTML = cars
+    .filter((c) => c.status === "available" || c.id === selectedId)
+    .map(
+      (c) =>
+        `<option value="${c.id}" ${c.id === selectedId ? "selected" : ""}>${escapeHtml(c.name)} — ${money(c.price)}/day</option>`
+    )
     .join("");
 }
 
@@ -116,59 +155,178 @@ function render() {
   renderStats();
   renderFleet();
   renderBookings();
-  renderBookingCarOptions();
   save();
 }
 
-document.getElementById("search").addEventListener("input", renderFleet);
-document.getElementById("statusFilter").addEventListener("change", renderFleet);
+// ---------- Car CRUD ----------
+const carDialog = $("carDialog");
+const carForm = $("carForm");
 
-document.getElementById("fleetGrid").addEventListener("click", (e) => {
-  const id = Number(e.target.dataset.toggle);
-  if (!id) return;
-  const car = carById(id);
-  car.status = car.status === "available" ? "rented" : "available";
-  render();
+$("addCarBtn").addEventListener("click", () => {
+  carForm.reset();
+  carForm.elements.id.value = "";
+  $("carDialogTitle").textContent = "Add a car";
+  carDialog.showModal();
 });
 
-const carDialog = document.getElementById("carDialog");
-document.getElementById("addCarBtn").addEventListener("click", () => carDialog.showModal());
-document.getElementById("carForm").addEventListener("submit", (e) => {
+function editCar(id) {
+  const car = carById(id);
+  if (!car) return;
+  carForm.reset();
+  carForm.elements.id.value = car.id;
+  carForm.elements.name.value = car.name;
+  carForm.elements.category.value = car.category;
+  carForm.elements.price.value = car.price;
+  carForm.elements.seats.value = car.seats;
+  carForm.elements.status.value = car.status;
+  $("carDialogTitle").textContent = "Edit car";
+  carDialog.showModal();
+}
+
+function deleteCar(id) {
+  const car = carById(id);
+  if (!car) return;
+  const linked = bookings.filter((b) => b.carId === id).length;
+  const warning = linked ? `\nIts ${linked} booking(s) will also be deleted.` : "";
+  if (!confirm(`Delete ${car.name}?${warning}`)) return;
+  cars = cars.filter((c) => c.id !== id);
+  bookings = bookings.filter((b) => b.carId !== id);
+  render();
+  toast(`${car.name} deleted`);
+}
+
+carForm.addEventListener("submit", (e) => {
   if (e.submitter.value !== "save") return;
-  const data = new FormData(e.target);
-  cars.push({
-    id: Date.now(),
+  const data = new FormData(carForm);
+  const id = data.get("id");
+  const values = {
     name: data.get("name").trim(),
     category: data.get("category"),
     price: Number(data.get("price")),
     seats: Number(data.get("seats")),
-    status: "available",
-  });
-  e.target.reset();
+    status: data.get("status"),
+  };
+  if (id) {
+    Object.assign(carById(Number(id)), values);
+    toast("Car updated");
+  } else {
+    cars.push({ id: Date.now(), ...values });
+    toast("Car added");
+  }
   render();
 });
 
-const bookingDialog = document.getElementById("bookingDialog");
-document.getElementById("addBookingBtn").addEventListener("click", () => {
+// ---------- Booking CRUD ----------
+const bookingDialog = $("bookingDialog");
+const bookingForm = $("bookingForm");
+
+$("addBookingBtn").addEventListener("click", () => {
+  if (!cars.some((c) => c.status === "available")) {
+    toast("No available car to book");
+    return;
+  }
+  bookingForm.reset();
+  bookingForm.elements.id.value = "";
+  $("bookingDialogTitle").textContent = "New booking";
   renderBookingCarOptions();
   bookingDialog.showModal();
 });
-document.getElementById("bookingForm").addEventListener("submit", (e) => {
+
+function editBooking(id) {
+  const booking = bookings.find((b) => b.id === id);
+  if (!booking) return;
+  bookingForm.reset();
+  bookingForm.elements.id.value = booking.id;
+  bookingForm.elements.customer.value = booking.customer;
+  renderBookingCarOptions(booking.carId);
+  bookingForm.elements.pickup.value = booking.pickup;
+  bookingForm.elements.returnDate.value = booking.returnDate;
+  bookingForm.elements.status.value = booking.status;
+  $("bookingDialogTitle").textContent = "Edit booking";
+  bookingDialog.showModal();
+}
+
+function deleteBooking(id) {
+  const booking = bookings.find((b) => b.id === id);
+  if (!booking) return;
+  if (!confirm(`Delete booking for ${booking.customer}?`)) return;
+  bookings = bookings.filter((b) => b.id !== id);
+  const car = carById(booking.carId);
+  if (car && booking.status === "confirmed") car.status = "available";
+  render();
+  toast("Booking deleted");
+}
+
+function completeBooking(id) {
+  const booking = bookings.find((b) => b.id === id);
+  if (!booking) return;
+  booking.status = "completed";
+  const car = carById(booking.carId);
+  if (car) car.status = "available";
+  render();
+  toast("Booking completed, car is available again");
+}
+
+bookingForm.addEventListener("submit", (e) => {
   if (e.submitter.value !== "save") return;
-  const data = new FormData(e.target);
-  const carId = Number(data.get("carId"));
-  bookings.unshift({
-    id: Date.now(),
+  const data = new FormData(bookingForm);
+  const id = data.get("id");
+  const values = {
     customer: data.get("customer").trim(),
-    carId,
+    carId: Number(data.get("carId")),
     pickup: data.get("pickup"),
     returnDate: data.get("returnDate"),
-    status: "confirmed",
-  });
-  const car = carById(carId);
-  if (car) car.status = "rented";
-  e.target.reset();
+    status: data.get("status"),
+  };
+  if (values.returnDate < values.pickup) {
+    alert("Return date must be after pickup date.");
+    e.preventDefault();
+    return;
+  }
+  if (id) {
+    Object.assign(bookings.find((b) => b.id === Number(id)), values);
+    toast("Booking updated");
+  } else {
+    bookings.unshift({ id: Date.now(), ...values });
+    toast("Booking created");
+  }
+  const car = carById(values.carId);
+  if (car) car.status = values.status === "confirmed" ? "rented" : "available";
   render();
+});
+
+// ---------- Global actions / filters ----------
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-action]");
+  if (!button) return;
+  const id = Number(button.dataset.id);
+  const actions = {
+    "toggle-car": () => {
+      const car = carById(id);
+      car.status = car.status === "available" ? "rented" : "available";
+      render();
+      toast(`${car.name} is now ${car.status}`);
+    },
+    "edit-car": () => editCar(id),
+    "delete-car": () => deleteCar(id),
+    "edit-booking": () => editBooking(id),
+    "delete-booking": () => deleteBooking(id),
+    "complete-booking": () => completeBooking(id),
+  };
+  actions[button.dataset.action]?.();
+});
+
+$("search").addEventListener("input", renderFleet);
+$("statusFilter").addEventListener("change", renderFleet);
+$("bookingSearch").addEventListener("input", renderBookings);
+$("bookingFilter").addEventListener("change", renderBookings);
+
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all data to the demo cars and bookings?")) return;
+  cars = structuredClone(seedCars);
+  bookings = structuredClone(seedBookings);
+  render();
+  toast("Demo data restored");
 });
 
 render();
