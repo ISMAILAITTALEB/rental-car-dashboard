@@ -121,6 +121,17 @@
     </form>
   </dialog>
 
+  <dialog id="confirmDialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Are you sure?</h3>
+      <p id="confirmMessage"></p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn danger" id="confirmYes" value="yes">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" hidden></div>
   <script src="script.js"></script>
 </body>

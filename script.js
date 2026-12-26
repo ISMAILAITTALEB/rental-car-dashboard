@@ -49,6 +49,19 @@ function toast(message) {
   toastTimer = setTimeout(() => (el.hidden = true), 2600);
 }
 
+let confirmCallback = null;
+function askConfirm(title, message, yesLabel, onYes) {
+  $("confirmTitle").textContent = title;
+  $("confirmMessage").textContent = message;
+  $("confirmYes").textContent = yesLabel;
+  confirmCallback = onYes;
+  $("confirmDialog").showModal();
+}
+$("confirmDialog").addEventListener("close", () => {
+  if ($("confirmDialog").returnValue === "yes" && confirmCallback) confirmCallback();
+  confirmCallback = null;
+});
+
 function bookingTotal(b) {
   const car = carById(b.carId);
   if (!car) return 0;
@@ -187,12 +200,13 @@ function deleteCar(id) {
   const car = carById(id);
   if (!car) return;
   const linked = bookings.filter((b) => b.carId === id).length;
-  const warning = linked ? `\nIts ${linked} booking(s) will also be deleted.` : "";
-  if (!confirm(`Delete ${car.name}?${warning}`)) return;
-  cars = cars.filter((c) => c.id !== id);
-  bookings = bookings.filter((b) => b.carId !== id);
-  render();
-  toast(`${car.name} deleted`);
+  const warning = linked ? ` Its ${linked} booking(s) will also be deleted.` : "";
+  askConfirm("Delete car", `Delete ${car.name}?${warning}`, "Delete", () => {
+    cars = cars.filter((c) => c.id !== id);
+    bookings = bookings.filter((b) => b.carId !== id);
+    render();
+    toast(`${car.name} deleted`);
+  });
 }
 
 carForm.addEventListener("submit", (e) => {
@@ -249,12 +263,13 @@ function editBooking(id) {
 function deleteBooking(id) {
   const booking = bookings.find((b) => b.id === id);
   if (!booking) return;
-  if (!confirm(`Delete booking for ${booking.customer}?`)) return;
-  bookings = bookings.filter((b) => b.id !== id);
-  const car = carById(booking.carId);
-  if (car && booking.status === "confirmed") car.status = "available";
-  render();
-  toast("Booking deleted");
+  askConfirm("Delete booking", `Delete booking for ${booking.customer}?`, "Delete", () => {
+    bookings = bookings.filter((b) => b.id !== id);
+    const car = carById(booking.carId);
+    if (car && booking.status === "confirmed") car.status = "available";
+    render();
+    toast("Booking deleted");
+  });
 }
 
 function completeBooking(id) {
@@ -279,7 +294,7 @@ bookingForm.addEventListener("submit", (e) => {
     status: data.get("status"),
   };
   if (values.returnDate < values.pickup) {
-    alert("Return date must be after pickup date.");
+    toast("Return date must be after pickup date");
     e.preventDefault();
     return;
   }
@@ -322,11 +337,12 @@ $("bookingSearch").addEventListener("input", renderBookings);
 $("bookingFilter").addEventListener("change", renderBookings);
 
 $("resetBtn").addEventListener("click", () => {
-  if (!confirm("Reset all data to the demo cars and bookings?")) return;
-  cars = structuredClone(seedCars);
-  bookings = structuredClone(seedBookings);
-  render();
-  toast("Demo data restored");
+  askConfirm("Reset demo data", "Reset all data to the demo cars and bookings?", "Reset", () => {
+    cars = structuredClone(seedCars);
+    bookings = structuredClone(seedBookings);
+    render();
+    toast("Demo data restored");
+  });
 });
 
 render();
